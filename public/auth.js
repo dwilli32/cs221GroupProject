@@ -5,10 +5,15 @@ async function api(path, method = "GET", body) {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+    keepalive: true, // lets a save finish even if you change pages
   });
 
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Alert! Something went wrong.");
+  if (!res.ok) {
+    const error = new Error(data.error || "Alert! Something went wrong.");
+    error.status = res.status;
+    throw error;
+  }
   return data;
 }
 
@@ -47,8 +52,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const me = await api("/api/me");
     showSignedIn(me.userID);
-  } catch {
+    await syncColors(me.userID);
+  } catch (err) {
     showSignedOut();
+    if (err.status === 401) clearAccountColors();
   }
 
   if (!form) return;
@@ -82,6 +89,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       form.reset();
       message.textContent = "";
       showSignedIn(user.userID);
+      await syncColors(user.userID);
     } catch (err) {
       message.textContent = err.message;
     } finally {
@@ -91,6 +99,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   signOutBTN.addEventListener("click", async () => {
     await api("/api/logout", "POST");
+    clearAccountColors();
     showSignedOut();
   });
 });
@@ -103,4 +112,53 @@ async function loadColors() {
 }
 async function deleteColor(hex) {
   return api(`/api/colors/${hex.replace("#", "")}`, "DELETE");
+}
+
+// Synced color library
+// "colorOwner" records whose account the colors in this browser belong to
+
+// Load the account's colors into this browser
+async function syncColors(userID) {
+  try {
+    // Colors starred while signed out get added to the account
+    if (!localStorage.getItem("colorOwner")) {
+      for (const color of getSavedColors()) {
+        await saveColor(color.hex);
+      }
+    }
+
+    const { colors } = await loadColors();
+    const local = getSavedColors();
+
+    // The server only stores HEX, so look up RGB and name when needed
+    const fullColors = await Promise.all(colors.map(async (hex) => {
+      const known = local.find((c) => c.hex.toLowerCase() === hex);
+      if (known) return known;
+
+      const rgb = {};
+      const name = {};
+      await getColorInfo(hex, rgb, name);
+      return { hex, rgb: rgb.textContent, name: name.textContent };
+    }));
+
+    localStorage.setItem("savedColors", JSON.stringify(fullColors));
+    localStorage.setItem("colorOwner", userID);
+    displayLibraryColors();
+  } catch (err) {
+    console.log("Could not sync colors:", err);
+  }
+}
+
+// Remove account colors from this browser after signing out
+function clearAccountColors() {
+  if (!localStorage.getItem("colorOwner")) return;
+  localStorage.removeItem("colorOwner");
+  localStorage.removeItem("savedColors");
+  displayLibraryColors();
+}
+
+// Send a change to the server, only when signed in
+function syncChange(change, hex) {
+  if (!localStorage.getItem("colorOwner")) return;
+  change(hex).catch((err) => console.log("Could not sync color:", err));
 }

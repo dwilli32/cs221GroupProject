@@ -223,6 +223,7 @@ function toggleSavedColor(hexString, rgbString, nameString, buttonElement) {
 
     if (foundIndex !== -1) {
         savedColors.splice(foundIndex, 1);
+        syncChange(deleteColor, hexString);
         buttonElement.textContent = "☆";
         buttonElement.classList.remove("saved");
     } else {
@@ -232,6 +233,7 @@ function toggleSavedColor(hexString, rgbString, nameString, buttonElement) {
             name: nameString
         };
         savedColors.push(newColorObj);
+        syncChange(saveColor, hexString);
         buttonElement.textContent = "★";
         buttonElement.classList.add("saved");
     }
@@ -250,6 +252,7 @@ function removeSavedColor(hexString) {
     }
 
     localStorage.setItem("savedColors", JSON.stringify(updatedColors));
+    syncChange(deleteColor, hexString);
     displayLibraryColors();
 }
 
@@ -340,6 +343,7 @@ if (libraryGrid) {
 const clearAllBtn = document.getElementById("clearAllBtn");
 
 function removeAllSavedColors() {
+    getSavedColors().forEach((color) => syncChange(deleteColor, color.hex));
     let emptyList = [];
     localStorage.setItem("savedColors", JSON.stringify(emptyList));
     displayLibraryColors();
