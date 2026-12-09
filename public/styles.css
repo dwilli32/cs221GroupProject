@@ -237,7 +237,7 @@ main {
 
 /* Library Container */
 .library-container {
-    max-width: 1200px;
+    max-width: 1000px;
     margin: 0 auto 40px;
 }
 
@@ -274,12 +274,11 @@ main {
 
 /* Empty Library Message */
 #emptyLibraryMsg {
-    max-width: 100%;
+    max-width: 1000px;
     width: 100%;
-    margin: 15px 0 0;
-    padding: 0;
+    margin: 15px auto 0;
+    padding-left: 15px;
     font-size: 16px;
-    text-align: left;
 }
 
 /* Footer */
@@ -843,4 +842,144 @@ html.dark-theme .library-container .clear-all-btn {
         font-size: 13px;
         line-height: 1.5;
     }
+}
+
+/* Account Page */
+main:has(> #authentication-form) > h1 {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 30px 30px 0;
+    background-color: #ffffff;
+    border-radius: 15px 15px 0 0;
+    text-align: center;
+    font-size: 32px;
+}
+
+#authentication-form,
+#signedIn {
+    display: flex;
+    flex-direction: column;
+    max-width: 400px;
+    margin: 0 auto 40px;
+    padding: 25px 30px 30px;
+    background-color: #ffffff;
+    border-radius: 0 0 15px 15px;
+}
+
+/* Keeps the hidden attribute working, since display: flex overrides it */
+#authentication-form[hidden],
+#signedIn[hidden] {
+    display: none;
+}
+
+#authentication-form label {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#authentication-form input {
+    width: 100%;
+    margin-bottom: 18px;
+    padding: 11px 12px;
+    font-size: 16px;
+    background-color: #ffffff;
+    color: #323232;
+    border: 1px solid #bbbbbb;
+    border-radius: 8px;
+}
+
+#authentication-form input:focus {
+    outline: 2px solid #323232;
+    outline-offset: 1px;
+}
+
+#signInBTN,
+#signUpBTN,
+#signOutBTN {
+    padding: 13px 25px;
+    font-size: 16px;
+    border: 1px solid #1e1e1e;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+}
+
+#signInBTN,
+#signOutBTN {
+    background-color: #1e1e1e;
+    color: #ffffff;
+}
+
+#signUpBTN {
+    margin-top: 10px;
+    background-color: transparent;
+    color: #1e1e1e;
+}
+
+#signInBTN:hover,
+#signUpBTN:hover,
+#signOutBTN:hover {
+    transform: scale(1.03);
+}
+
+#signInBTN:active,
+#signUpBTN:active,
+#signOutBTN:active {
+    transform: scale(0.97);
+}
+
+#authentication-form button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#authMessage {
+    margin-top: 14px;
+    font-size: 14px;
+    text-align: center;
+    color: #b00020;
+}
+
+#authMessage:empty {
+    margin-top: 0;
+}
+
+#welcomeText {
+    margin-bottom: 20px;
+    font-size: 18px;
+    text-align: center;
+}
+
+/* Account Page Dark Theme */
+html.dark-theme main:has(> #authentication-form) > h1,
+html.dark-theme #authentication-form,
+html.dark-theme #signedIn {
+    background-color: #323232;
+}
+
+html.dark-theme #authentication-form input {
+    background-color: #1e1e1e;
+    color: #ffffff;
+    border-color: #777777;
+}
+
+html.dark-theme #authentication-form input:focus {
+    outline-color: #ffffff;
+}
+
+html.dark-theme #signInBTN,
+html.dark-theme #signOutBTN {
+    background-color: #ffffff;
+    color: #1e1e1e;
+    border-color: #ffffff;
+}
+
+html.dark-theme #signUpBTN {
+    color: #ffffff;
+    border-color: #ffffff;
+}
+
+html.dark-theme #authMessage {
+    color: #ff8a9a;
 }
